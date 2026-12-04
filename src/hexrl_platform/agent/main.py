@@ -1,16 +1,16 @@
 import sys
 
 from mlflow import MlflowClient
-from openai import OpenAI
 from openai.types.chat import ChatCompletionMessageParam
 
+from hexrl_platform.agent.client import create_llm
 from hexrl_platform.agent.config import AgentSettings
 from hexrl_platform.agent.loop import SYSTEM_PROMPT, ask
 
 
 def main() -> None:
     settings = AgentSettings()
-    llm = OpenAI(base_url=settings.llm_base_url, api_key=settings.llm_api_key.get_secret_value())
+    llm = create_llm(settings)
     client = MlflowClient(tracking_uri=settings.mlflow_tracking_uri)
     messages: list[ChatCompletionMessageParam] = [
         {"role": "system", "content": SYSTEM_PROMPT.format(model_name=settings.model_name)}

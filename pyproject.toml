@@ -35,6 +35,7 @@ build-backend = "uv_build"
 
 [dependency-groups]
 agent = [
+    "httpx2>=2.18.0,<3",
     "mlflow>=3.5,<4",
     "openai>=3.63.0",
     "streamlit>=1.68.0",

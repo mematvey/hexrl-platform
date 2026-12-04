@@ -99,6 +99,14 @@ DQN намного лучше случайной политики, но до к�
 
 Лимит очереди сильно снижает задержку, а скорость почти не меняется. Второй worker удваивает скорость. В опыте D ни одна задача не потерялась: 450 завершились, ещё 50 были сломаны намеренно
 
+## Агент
+
+LLM-агент отвечает на вопросы об экспериментах в MLflow и переставляет `champion`, но только на версию не хуже текущей. Подробности и сценарий защиты в [docs/agent.md](docs/agent.md)
+
+```bash
+uv run hexrl-agent "какой вариант DQN лучше?"
+uv run streamlit run src/hexrl_platform/agent/ui.py
+```
 
 ## Структура
 
@@ -108,6 +116,7 @@ src/hexrl_platform/
   api/, service/  HTTP API
   task_pipeline/  очередь, worker, batch source
   inference/      загрузка модели
+  agent/          LLM-агент для MLflow
   db/, core/      база, конфиг, логи
 configs/          конфиги экспериментов
 scripts/          нагрузочные опыты
@@ -123,7 +132,7 @@ tests/            тесты
 Правила веток, коммитов и релизов в [CONTRIBUTING](docs/CONTRIBUTING.md)
 
 ```bash
-uv sync --group dev --group experiments --group rl-cpu --group inference
+uv sync --group dev --group experiments --group rl-cpu --group inference --group agent
 uv run pre-commit install
 uv run ruff check . && uv run pytest
 ```

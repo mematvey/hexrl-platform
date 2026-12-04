@@ -27,12 +27,18 @@ hexrl-eda = "hexrl_platform.rl.eda:main"
 hexrl-experiment = "hexrl_platform.rl.experiment:main"
 hexrl-register = "hexrl_platform.rl.registry:main"
 hexrl-bootstrap = "hexrl_platform.rl.bootstrap:main"
+hexrl-agent = "hexrl_platform.agent.main:main"
 
 [build-system]
 requires = ["uv_build>=0.12.13,<0.13.0"]
 build-backend = "uv_build"
 
 [dependency-groups]
+agent = [
+    "mlflow>=3.5,<4",
+    "openai>=3.63.0",
+    "streamlit>=1.68.0",
+]
 dev = [
     "pytest>=9.1.1",
     "pytest-asyncio>=1.4.0",

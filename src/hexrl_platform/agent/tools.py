@@ -1,3 +1,4 @@
+import tempfile
 from statistics import mean
 from typing import Any
 
@@ -53,6 +54,23 @@ def compare_variants(client: MlflowClient, experiment: str) -> dict[str, dict[st
         }
         for variant, values in groups.items()
     }
+
+
+def learning_curves(client: MlflowClient, experiment: str) -> dict[str, str]:
+    runs = client.search_runs(
+        [experiment_id(client, experiment)],
+        filter_string="tags.variant = 'comparison' and attributes.status = 'FINISHED'",
+        order_by=["attributes.start_time DESC"],
+        max_results=1,
+    )
+    if not runs:
+        raise ValueError(f"в эксперименте '{experiment}' нет завершённого запуска comparison")
+    path = client.download_artifacts(
+        runs[0].info.run_id,
+        "comparison/learning_curves.png",
+        dst_path=tempfile.mkdtemp(prefix="hexrl-learning-curves-"),
+    )
+    return {"image": path}
 
 
 def champion_version(client: MlflowClient, model_name: str) -> str | None:
@@ -115,6 +133,7 @@ HANDLERS = {
     "list_experiments": list_experiments,
     "list_runs": list_runs,
     "compare_variants": compare_variants,
+    "learning_curves": learning_curves,
     "list_versions": list_versions,
     "set_champion": set_champion,
 }
@@ -147,6 +166,11 @@ TOOLS = [
     _tool(
         "compare_variants",
         "Сравнить варианты эксперимента по test/success_rate: среднее, минимум, максимум по seed",
+        experiment="имя эксперимента",
+    ),
+    _tool(
+        "learning_curves",
+        "Посмотреть график обучения из последнего завершённого comparison: прогресс и плато",
         experiment="имя эксперимента",
     ),
     _tool(

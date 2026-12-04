@@ -1,5 +1,6 @@
 """Чат с агентом в браузере: uv run streamlit run src/hexrl_platform/agent/ui.py"""
 
+import base64
 import json
 from collections.abc import Mapping
 from typing import Any
@@ -16,7 +17,15 @@ from hexrl_platform.agent.loop import SYSTEM_PROMPT, ask
 def show(message: Mapping[str, Any]) -> None:
     role = message["role"]
     if role == "user":
-        st.chat_message("user").write(message["content"])
+        with st.chat_message("user"):
+            content = message["content"]
+            if isinstance(content, str):
+                st.write(content)
+            else:
+                for part in content:
+                    if part["type"] == "image_url":
+                        encoded = part["image_url"]["url"].split(",", 1)[1]
+                        st.image(base64.b64decode(encoded), caption="график, который смотрит агент")
     elif role == "assistant" and message.get("tool_calls"):
         for call in message["tool_calls"]:
             name, arguments = call["function"]["name"], call["function"]["arguments"]
